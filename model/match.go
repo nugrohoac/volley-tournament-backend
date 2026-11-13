@@ -22,3 +22,8 @@ type Match struct {
 	Status            enum.MatchStatus `json:"status"`
 	Audit
 }
+
+type MatchFilter struct {
+	TournamentID uint64
+	Date         time.Time
+}
