@@ -7,4 +7,5 @@ type Team struct {
 	Logo         string `json:"logo"`
 	ManagerName  string `json:"manager_name"`
 	ManagerPhone string `json:"manager_phone"`
+	Audit
 }

@@ -1,0 +1,104 @@
+package cmd
+
+import (
+	"context"
+	"database/sql"
+	"flag"
+	"fmt"
+	"log"
+	"net/url"
+	"strconv"
+	"time"
+
+	_ "github.com/go-sql-driver/mysql"
+	"github.com/spf13/viper"
+
+	tourSvc "github.com/nugrohoac/volley-tournament-backend/application/tournament/service"
+	tourRepo "github.com/nugrohoac/volley-tournament-backend/infrastructure/store/repository/tournament"
+)
+
+var (
+	dsnMysql string
+
+	// PortApp apps
+	PortApp = "7070"
+
+	configPath *string
+
+	tournamentRepo    tourRepo.Repository
+	TournamentService tourSvc.Service
+)
+
+func init() {
+	initEnv()
+	initApp()
+}
+
+func initApp() {
+	db, err := newMySQL(dsnMysql)
+	if err != nil {
+		log.Fatalln("Error init database connection : ", err)
+	}
+
+	if err = db.Ping(); err != nil {
+		log.Fatalln("failed connect postgres : ", err)
+	}
+
+	tournamentRepo = tourRepo.NewRepository(db)
+	TournamentService = tourSvc.Service(tournamentRepo)
+}
+
+func initEnv() {
+	configPath = flag.String("config-path", ".", "config path")
+
+	flag.Parse()
+
+	viper.AutomaticEnv()
+	viper.SetConfigType("env")
+	viper.SetConfigName(".env")
+	viper.AddConfigPath(*configPath)
+
+	if err := viper.ReadInConfig(); err != nil {
+		log.Fatalln(err)
+	}
+
+	timezone := "UTC"
+	if tz := viper.GetString("timezone"); tz != "" {
+		timezone = tz
+	}
+
+	dsnMysql = fmt.Sprintf("%s:%s@tcp(%s:%s)/%s?charset=utf8mb4&parseTime=True&loc=%s",
+		viper.GetString("mysql_user"),
+		viper.GetString("mysql_password"),
+		viper.GetString("mysql_host"),
+		viper.GetString("mysql_port"),
+		viper.GetString("mysql_database"),
+		url.QueryEscape(timezone),
+	)
+
+	if portApp := viper.GetInt("port_app"); portApp != 0 {
+		PortApp = strconv.Itoa(portApp)
+	}
+}
+
+func newMySQL(dsn string) (*sql.DB, error) {
+	db, err := sql.Open("mysql", dsn)
+	if err != nil {
+		return nil, fmt.Errorf("failed to open mysql: %w", err)
+	}
+
+	// Connection pool settings (adjust based on traffic)
+	db.SetMaxOpenConns(25)                 // Max simultaneous open connections
+	db.SetMaxIdleConns(25)                 // Max idle connections kept alive
+	db.SetConnMaxLifetime(5 * time.Minute) // Recycle connections before MySQL closes them
+
+	// Actually test the connection with a timeout
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	if err = db.PingContext(ctx); err != nil {
+		return nil, fmt.Errorf("failed to ping mysql: %w", err)
+	}
+
+	return db, nil
+}
