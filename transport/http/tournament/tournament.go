@@ -23,7 +23,7 @@ func (h *handler) getActive(c *echo.Context) error {
 	return c.JSON(http.StatusOK, t)
 }
 
-func RegisterPathTournament(e *echo.Echo, svc tourSvc.Service, vld *validator.Validate) {
+func RegisterPathTournament(e *echo.Group, svc tourSvc.Service, vld *validator.Validate) {
 	h := &handler{
 		svc: svc,
 		vld: vld,

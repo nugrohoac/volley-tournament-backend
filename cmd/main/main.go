@@ -21,7 +21,8 @@ func main() {
 		AllowHeaders: []string{echo.HeaderOrigin, echo.HeaderContentType, echo.HeaderAccept, echo.HeaderAuthorization},
 	}))
 
-	tournament.RegisterPathTournament(e, cmd.TournamentService, v)
+	public := e.Group("/public")
+	tournament.RegisterPathTournament(public, cmd.TournamentService, v)
 
 	if err := e.Start(":" + cmd.PortApp); err != nil {
 		e.Logger.Error("failed to start server", "error", err)
