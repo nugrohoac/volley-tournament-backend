@@ -84,7 +84,12 @@ func initEnv() {
 		url.QueryEscape(timezone),
 	)
 
-	if portApp := viper.GetInt("port_app"); portApp != 0 {
+	// Format: viper.BindEnv("<key_di_viper_atau_env>", "<nama_var_di_OS>")
+	_ = viper.BindEnv("app_port", "APP_PORT")
+
+	// Saat dipanggil, Viper akan mengecek OS env "APP_PORT" dulu.
+	// Jika "APP_PORT" tidak ada di OS, barulah ia mengambil "PORT_APP" dari .env
+	if portApp := viper.GetInt("app_port"); portApp != 0 {
 		PortApp = strconv.Itoa(portApp)
 	}
 }
