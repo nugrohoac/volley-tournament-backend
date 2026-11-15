@@ -7,5 +7,5 @@ import (
 )
 
 type Repository interface {
-	Fetch(ctx context.Context, filter model.MatchFilter) (string, error)
+	Fetch(ctx context.Context, filter model.MatchFilter) ([]*model.Match, error)
 }

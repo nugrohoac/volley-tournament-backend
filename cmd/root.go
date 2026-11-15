@@ -13,7 +13,9 @@ import (
 	_ "github.com/go-sql-driver/mysql"
 	"github.com/spf13/viper"
 
+	matchSvc "github.com/nugrohoac/volley-tournament-backend/application/match/service"
 	tourSvc "github.com/nugrohoac/volley-tournament-backend/application/tournament/service"
+	matchRepo "github.com/nugrohoac/volley-tournament-backend/infrastructure/store/repository/match"
 	tourRepo "github.com/nugrohoac/volley-tournament-backend/infrastructure/store/repository/tournament"
 )
 
@@ -27,6 +29,9 @@ var (
 
 	tournamentRepo    tourRepo.Repository
 	TournamentService tourSvc.Service
+
+	matchRepository matchRepo.Repository
+	MatchService    matchSvc.Service
 )
 
 func init() {
@@ -46,6 +51,9 @@ func initApp() {
 
 	tournamentRepo = tourRepo.NewRepository(db)
 	TournamentService = tourSvc.Service(tournamentRepo)
+
+	matchRepository = matchRepo.NewRepository(db)
+	MatchService = matchSvc.Service(matchRepository)
 }
 
 func initEnv() {

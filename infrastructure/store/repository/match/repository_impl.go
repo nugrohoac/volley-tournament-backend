@@ -3,6 +3,7 @@ package match
 import (
 	"context"
 	"database/sql"
+	"log"
 	"time"
 
 	sq "github.com/Masterminds/squirrel"
@@ -17,7 +18,7 @@ func NewRepository(db *sql.DB) Repository {
 	return repo{db: db}
 }
 
-func (r repo) Fetch(ctx context.Context, filter model.MatchFilter) (string, error) {
+func (r repo) Fetch(ctx context.Context, filter model.MatchFilter) ([]*model.Match, error) {
 	qSelect := sq.Select(
 		"m.id",
 		"m.tournament_id",
@@ -29,10 +30,6 @@ func (r repo) Fetch(ctx context.Context, filter model.MatchFilter) (string, erro
 		"t2.name AS second_team_name",
 		"t2.neighborhood AS second_team_neighborhood",
 		"t2.logo AS second_team_logo",
-		"m.winner_team_id",
-		"tw.name AS winner_team_name",
-		"tw.neighborhood AS winner_team_neighborhood",
-		"m.match_number",
 		"m.round_name",
 		"m.referee_name",
 		"m.scheduled_at",
@@ -43,15 +40,14 @@ func (r repo) Fetch(ctx context.Context, filter model.MatchFilter) (string, erro
 	).From("matches m").
 		Join("teams t1 ON m.first_team_id = t1.id").
 		Join("teams t2 ON m.second_team_id = t2.id").
-		LeftJoin("teams tw ON m.winner_team_id = tw.id").
-		OrderBy("(m.match_number IS NULL) ASC", "m.match_number ASC")
+		OrderBy("m.scheduled_at ASC", "m.id ASC")
 
 	if filter.TournamentID > 0 {
 		qSelect = qSelect.Where(sq.Eq{"m.tournament_id": filter.TournamentID})
 	}
 
 	if !filter.Date.IsZero() {
-		qSelect = qSelect.Where(sq.Eq{"DATE(m.scheduled_at) = ?": filter.Date.Format(time.DateOnly)})
+		qSelect = qSelect.Where(sq.Eq{"DATE(m.scheduled_at)": filter.Date.Format(time.DateOnly)})
 	}
 
 	query, args, err := qSelect.ToSql()
@@ -59,6 +55,57 @@ func (r repo) Fetch(ctx context.Context, filter model.MatchFilter) (string, erro
 		return nil, err
 	}
 
-	//TODO implement me
-	panic("implement me")
+	rows, err := r.db.QueryContext(ctx, query, args...)
+	if err != nil {
+		return nil, err
+	}
+
+	defer func() {
+		if errClose := rows.Close(); errClose != nil {
+			log.Println("rows close err:", errClose)
+		}
+	}()
+
+	matches := make([]*model.Match, 0)
+	for rows.Next() {
+		var (
+			firstLogo  sql.NullString
+			secondLogo sql.NullString
+		)
+		m := model.Match{}
+		err = rows.Scan(
+			&m.ID,
+			&m.TournamentID,
+			&m.FirstTeamID,
+			&m.FirstTeam.Name,
+			&m.FirstTeam.Neighborhood,
+			&firstLogo,
+			&m.SecondTeam.ID,
+			&m.SecondTeam.Name,
+			&m.SecondTeam.Neighborhood,
+			&secondLogo,
+			&m.RoundName,
+			&m.RefereeName,
+			&m.ScheduleAt,
+			&m.BestOfSets,
+			&m.FirstTeamSetsWon,
+			&m.SecondTeamSetsWon,
+			&m.Status,
+		)
+		if err != nil {
+			return nil, err
+		}
+
+		if firstLogo.Valid {
+			m.FirstTeam.Logo = firstLogo.String
+		}
+
+		if secondLogo.Valid {
+			m.SecondTeam.Logo = secondLogo.String
+		}
+
+		matches = append(matches, &m)
+	}
+
+	return matches, nil
 }
