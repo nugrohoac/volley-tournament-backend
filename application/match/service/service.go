@@ -7,5 +7,5 @@ import (
 )
 
 type Service interface {
-	Fetch(ctx context.Context, filter model.MatchFilter) ([]*model.Match, error)
+	Fetch(ctx context.Context, filter model.MatchFilter) (*model.MatchListResponse, error)
 }

@@ -24,6 +24,10 @@ type Match struct {
 	Audit
 }
 
+type MatchListResponse struct {
+	Matches []*Match `json:"matches"`
+}
+
 type MatchFilter struct {
 	TournamentID uint64
 	Date         time.Time

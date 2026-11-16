@@ -50,10 +50,10 @@ func initApp() {
 	}
 
 	tournamentRepo = tourRepo.NewRepository(db)
-	TournamentService = tourSvc.Service(tournamentRepo)
+	TournamentService = tourSvc.New(tournamentRepo)
 
 	matchRepository = matchRepo.NewRepository(db)
-	MatchService = matchSvc.Service(matchRepository)
+	MatchService = matchSvc.New(matchRepository)
 }
 
 func initEnv() {

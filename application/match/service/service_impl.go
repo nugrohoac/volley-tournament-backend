@@ -16,9 +16,15 @@ func New(repo match.Repository) Service {
 	return service{repo}
 }
 
-func (s service) Fetch(ctx context.Context, filter model.MatchFilter) ([]*model.Match, error) {
+func (s service) Fetch(ctx context.Context, filter model.MatchFilter) (*model.MatchListResponse, error) {
 	if filter.Date.IsZero() {
 		filter.Date = time.Now()
 	}
-	return s.repo.Fetch(ctx, filter)
+
+	matches, err := s.repo.Fetch(ctx, filter)
+	if err != nil {
+		return nil, err
+	}
+
+	return &model.MatchListResponse{Matches: matches}, nil
 }
