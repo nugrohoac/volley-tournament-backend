@@ -1,0 +1,18 @@
+-- +goose Up
+CREATE TABLE players (
+     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+     team_id BIGINT UNSIGNED NOT NULL,
+     name VARCHAR(150) NOT NULL,
+     nick_name VARCHAR(100) NULL,
+     jersey_number SMALLINT UNSIGNED NULL,
+
+     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+     created_by VARCHAR(100) NOT NULL DEFAULT '',
+     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+     updated_by VARCHAR(100) NOT NULL DEFAULT '',
+
+     INDEX idx_players_team_id (team_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- +goose Down
+DROP TABLE players;
