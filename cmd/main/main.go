@@ -22,6 +22,9 @@ func main() {
 		AllowHeaders: []string{echo.HeaderOrigin, echo.HeaderContentType, echo.HeaderAccept, echo.HeaderAuthorization},
 	}))
 
+	e.Use(middleware.RequestLogger())
+	e.Use(middleware.Recover())
+
 	public := e.Group("/public")
 	tournament.RegisterPathTournament(public, cmd.TournamentService, v)
 	match.RegisterPathMatch(public, cmd.MatchService, v)
