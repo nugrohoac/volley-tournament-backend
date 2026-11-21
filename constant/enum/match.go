@@ -13,7 +13,6 @@ const (
 	MatchStatusUnKnown MatchStatus = iota
 	MatchStatusUpComing
 	MatchStatusDone
-	MatchStatusInProgress
 )
 
 // String mengubah MatchStatus ke representasi string (digunakan untuk DB & JSON).
@@ -23,8 +22,6 @@ func (s MatchStatus) String() string {
 		return "UPCOMING"
 	case MatchStatusDone:
 		return "DONE"
-	case MatchStatusInProgress:
-		return "IN_PROGRESS"
 	default:
 		return "UNKNOWN"
 	}
