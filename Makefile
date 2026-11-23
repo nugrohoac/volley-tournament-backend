@@ -14,8 +14,10 @@ PID_DIR := pids
 build:
 	@mkdir -p $(BUILD_DIR)
 	go build -o $(BUILD_DIR)/$(APP_NAME) $(MAIN_PATH)
-
-start: build
+# if you want package start with build
+# do
+# start: build
+start:
 	@mkdir -p $(LOG_DIR) $(PID_DIR)
 	@for instance in 1 2; do \
 		PORT=$$( [ $$instance -eq 1 ] && echo $(INSTANCE_1_PORT) || echo $(INSTANCE_2_PORT) ); \
