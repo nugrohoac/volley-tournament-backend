@@ -6,6 +6,7 @@ import (
 	"flag"
 	"fmt"
 	"log"
+	"net"
 	"net/url"
 	"strconv"
 	"time"
@@ -22,8 +23,8 @@ import (
 var (
 	dsnMysql string
 
-	// PortApp apps
 	PortApp = "7070"
+	Address string
 
 	configPath *string
 
@@ -92,6 +93,13 @@ func initEnv() {
 	if portApp := viper.GetInt("app_port"); portApp != 0 {
 		PortApp = strconv.Itoa(portApp)
 	}
+
+	host := viper.GetString("app_host")
+	if host == "" {
+		host = "127.0.0.1"
+	}
+
+	Address = net.JoinHostPort(host, PortApp)
 }
 
 func newMySQL(dsn string) (*sql.DB, error) {

@@ -29,7 +29,7 @@ func main() {
 	tournament.RegisterPathTournament(public, cmd.TournamentService, v)
 	match.RegisterPathMatch(public, cmd.MatchService, v)
 
-	if err := e.Start(":" + cmd.PortApp); err != nil {
+	if err := e.Start(cmd.Address); err != nil {
 		e.Logger.Error("failed to start server", "error", err)
 	}
 }
