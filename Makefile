@@ -98,7 +98,7 @@ start-ubuntu:
 			mv $$LOG_FILE $(LOG_DIR)/$(APP_NAME)-ubuntu-$$instance-$$PORT-$$(date +%Y%m%d-%H%M%S).log; \
 		fi; \
 		echo "Starting Ubuntu instance $$instance on port $$PORT..."; \
-		APP_PORT=$$PORT nohup ./$(UBUNTU_BUILD_DIR)/$(APP_NAME) -config-path=$(CONFIG_PATH) > $$LOG_FILE 2>&1 & echo $$! > $$PID_FILE; \
+		APP_HOST=127.0.0.1 APP_PORT=$$PORT nohup ./$(UBUNTU_BUILD_DIR)/$(APP_NAME) -config-path=$(CONFIG_PATH) > $$LOG_FILE 2>&1 &
 	done
 	@sleep 1
 	@$(MAKE) status-ubuntu
